@@ -1,0 +1,7 @@
+services:
+  flowguard-local:
+    build: .
+    ports:
+      - "8500:8500"
+    volumes:
+      - ./backend/app/data:/app/backend/app/data

@@ -1,0 +1,42 @@
+# --- VCS ---
+.git
+.gitignore
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node ---
+node_modules/
+frontend/node_modules/
+
+# --- Build outputs ---
+dist/
+build/
+frontend/dist/
+
+# --- Backend data (large / runtime-generated) ---
+backend/app/data/
+
+# --- Logs ---
+*.log
+
+# --- OS / misc ---
+.DS_Store
+Thumbs.db
+
+# --- IDE ---
+.vscode/
+.idea/
+
+# --- Coverage ---
+.coverage
+coverage/
+htmlcov/

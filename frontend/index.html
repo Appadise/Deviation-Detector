@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Deviation Detector</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script type="module" src="/assets/app.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-mark">DD</div>
+          <div>
+            <h1>Deviation Detector</h1>
+            <p>Run-based anomaly and fraud deviation detection for operational event flows</p>
+          </div>
+        </div>
+        <div class="status-block">
+          <span class="status-text" id="appStatus">Loading…</span>
+          <span class="status-badge" id="activeRunBadge">No active run</span>
+        </div>
+      </header>
+
+      <section class="layout-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Create detector run</h2>
+          </div>
+          <form id="createRunForm" class="stack-form">
+            <label class="field">
+              <span>Run name</span>
+              <input id="runName" type="text" placeholder="Example: Finance AP detector Q1" />
+            </label>
+            <div class="button-row">
+              <button id="createRunButton" class="primary-button" type="submit">Create detector run</button>
+            </div>
+            <p id="runMessage" class="message"></p>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Detector runs</h2>
+          </div>
+          <div id="runList" class="run-list"></div>
+        </section>
+
+        <section id="trainPanel" class="panel wide" style="display:none;">
+          <div class="panel-header">
+            <h2>Train selected detector</h2>
+          </div>
+          <form id="trainForm" class="stack-form">
+            <label class="field">
+              <span>Training CSV</span>
+              <input id="trainFile" type="file" accept=".csv" />
+            </label>
+            <label class="field">
+              <span>Expected anomaly rate</span>
+              <input id="contamination" type="number" step="0.01" min="0.01" max="0.25" value="0.05" />
+            </label>
+            <div class="button-row">
+              <button id="trainButton" class="primary-button" type="submit">Train detector</button>
+            </div>
+            <p id="trainMessage" class="message"></p>
+          </form>
+          <div id="trainCards" class="summary-grid"></div>
+        </section>
+
+        <section id="trainingReviewPanel" class="panel wide" style="display:none;">
+          <div class="panel-header">
+            <h2>Training outlier review</h2>
+          </div>
+          <p id="trainingReviewMessage" class="message"></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Entity ID</th>
+                  <th>Timestamp</th>
+                  <th>Event</th>
+                  <th>Peer group</th>
+                  <th>Peer count</th>
+                  <th>Risk</th>
+                  <th>Peer mean</th>
+                  <th>Peer z-score</th>
+                  <th>Reason</th>
+                  <th>Feedback</th>
+                </tr>
+              </thead>
+              <tbody id="trainingReviewBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="feedbackPanel" class="panel wide" style="display:none;">
+          <div class="panel-header">
+            <h2>Analyst feedback labels</h2>
+          </div>
+          <p id="feedbackMessage" class="message"></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Created at</th>
+                  <th>Case ID</th>
+                  <th>Entity ID</th>
+                  <th>Timestamp</th>
+                  <th>Event</th>
+                  <th>Label</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="feedbackBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="scorePanel" class="panel wide" style="display:none;">
+          <div class="panel-header">
+            <h2>Score datasets</h2>
+          </div>
+          <form id="scoreForm" class="stack-form">
+            <label class="field">
+              <span>Scoring CSV</span>
+              <input id="scoreFile" type="file" accept=".csv" />
+            </label>
+            <div class="button-row">
+              <button id="scoreButton" class="primary-button" type="submit">Score dataset</button>
+              <a id="downloadLatest" class="secondary-button disabled" href="#" aria-disabled="true">Download latest CSV</a>
+            </div>
+            <p id="scoreMessage" class="message"></p>
+          </form>
+          <div id="scoreCards" class="summary-grid"></div>
+        </section>
+
+        <section id="realtimePanel" class="panel wide" style="display:none;">
+          <div class="panel-header">
+            <h2>Real-time event scoring</h2>
+          </div>
+          <form id="recordForm" class="stack-form">
+            <label class="field">
+              <span>Record payload</span>
+              <textarea id="recordInput"></textarea>
+            </label>
+            <div class="button-row">
+              <button class="primary-button" type="submit">Score record</button>
+            </div>
+            <p id="recordMessage" class="message"></p>
+          </form>
+          <div id="recordResult"></div>
+        </section>
+
+        <section class="panel wide">
+          <div class="panel-header">
+            <h2>Model metadata</h2>
+          </div>
+          <div id="modelMetaList" class="meta-list"></div>
+        </section>
+
+        <section class="panel wide">
+          <div class="panel-header">
+            <h2>Training diagnostics and model signals</h2>
+          </div>
+          <div id="modelMetrics" class="pill-grid"></div>
+        </section>
+
+        <section class="panel wide">
+          <div class="panel-header">
+            <h2>Suspicious cases</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Priority</th>
+                  <th>Type</th>
+                  <th>Max risk</th>
+                  <th>Anomaly events</th>
+                  <th>Route</th>
+                  <th>Carrier</th>
+                  <th>Confidence</th>
+                  <th>Top reason</th>
+                  <th>Recommended action</th>
+                </tr>
+              </thead>
+              <tbody id="caseBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel wide">
+          <div class="panel-header">
+            <h2>Suspicious routes</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>Carrier</th>
+                  <th>Location</th>
+                  <th>Rows</th>
+                  <th>Max risk</th>
+                  <th>Anomaly rows</th>
+                </tr>
+              </thead>
+              <tbody id="routeBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel wide">
+          <div class="panel-header">
+            <h2>Scored preview</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Entity type</th>
+                  <th>Entity ID</th>
+                  <th>Parcel ID</th>
+                  <th>Event</th>
+                  <th>Location</th>
+                  <th>Route</th>
+                  <th>Risk</th>
+                  <th>Band</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="previewBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel wide">
+          <div class="panel-header">
+            <h2>Accepted schema</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Required</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="schemaBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
